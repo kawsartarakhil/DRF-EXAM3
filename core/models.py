@@ -16,7 +16,7 @@ class Course(models.Model):
     author = models.ForeignKey(CustomUser,on_delete=models.CASCADE,related_name="courses")
     author_desc = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
-    category = models.ForeignKey(Category,on_delete=models.CASCADE,related_name="courses")
+    category = models.ForeignKey(Category,on_delete=models.CASCADE,related_name="courses",null=True,blank=True)
 
     def __str__(self):
         return self.name
