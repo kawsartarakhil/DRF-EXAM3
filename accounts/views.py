@@ -66,9 +66,6 @@ class Login_view(APIView):
         email = serializer.validated_data["email"]
         password = serializer.validated_data["password"]
         user=authenticate(request,email=email,password=password)
-        print(email)
-        print(password)
-        print(user)
         if user is not None:
             refresh = RefreshToken.for_user(user)
             return Response({

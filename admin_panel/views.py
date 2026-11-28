@@ -52,7 +52,7 @@ class AdminUserUpdate(UpdateAPIView):
 @extend_schema(responses=CourseSerailizer(many=True))
 class AdminCourseList(ListAPIView):
     permission_classes = [IsAdminPanelUser]
-    queryset = Course.objects.all().select_related("author","category")
+    queryset = Course.objects.all().select_related("author","category").order_by("id")
     serializer_class = CourseSerailizer
     pagination_class = CustomPagination
     filter_backends = [SearchFilter,OrderingFilter]
@@ -62,7 +62,7 @@ class AdminCourseList(ListAPIView):
 @extend_schema(responses=PaymentsSerailizer(many=True))
 class AdminPaymentList(ListAPIView):
     permission_classes = [IsAdminPanelUser]
-    queryset = Payments.objects.all().select_related("user","course")
+    queryset = Payments.objects.all().select_related("user","course").order_by("id")
     serializer_class = PaymentsSerailizer
     pagination_class = CustomPagination
     filter_backends = [OrderingFilter]

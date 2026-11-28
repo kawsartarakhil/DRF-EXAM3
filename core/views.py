@@ -53,7 +53,7 @@ class CategoryDetail(RetrieveAPIView):
 @extend_schema(request=CourseSerailizer)
 class CourseList(ListAPIView):
     permission_classes = [AllowAny]
-    queryset=Course.objects.filter(status="approved").select_related("author","category")
+    queryset = Course.objects.filter(status="approved").select_related("author","category").order_by("id")
     serializer_class = CourseSerailizer
     pagination_class = CustomPagination
     filterset_class = CourseFilter
@@ -87,7 +87,7 @@ class CourseDelete(DestroyAPIView):
 @extend_schema(request=CourseSerailizer)
 class CourseDetail(RetrieveAPIView):
     permission_classes = [AllowAny]
-    queryset= Course.objects.filter(status="approved")
+    queryset = Course.objects.filter(status="approved").select_related("author","category")
     serializer_class = CourseSerailizer
 
 
@@ -129,7 +129,7 @@ class LessonDelete(DestroyAPIView):
 @extend_schema(request=LessonSerailizer)
 class LessonDetail(RetrieveAPIView):
     permission_classes = [AllowAny]
-    queryset=Lesson.objects.filter(course__status="approved")
+    queryset = Lesson.objects.filter(course__status="approved").select_related("author","course")
     serializer_class = LessonSerailizer
 
 
@@ -141,8 +141,8 @@ class PaymentsList(ListAPIView):
 
     def get_queryset(self):
         if self.request.user.is_superuser:
-            return Payments.objects.select_related("user","course")
-        return Payments.objects.filter(user=self.request.user).select_related("user","course")
+            return Payments.objects.select_related("user","course").order_by("id")
+        return Payments.objects.filter(user=self.request.user).select_related("user","course").order_by("id")
 
 
 @extend_schema(request=PaymentsSerailizer)
@@ -180,7 +180,7 @@ class PaymentsDelete(DestroyAPIView):
 @extend_schema(request=PaymentsSerailizer)
 class PaymentsDetail(RetrieveAPIView):
     permission_classes = [IsPaymentOwner]
-    queryset= Payments.objects.all()
+    queryset = Payments.objects.select_related("user","course")
     serializer_class = PaymentsSerailizer
 
 
@@ -217,8 +217,8 @@ class ProfileView(APIView):
 
     def get(self,request):
         user = request.user
-        created_courses = Course.objects.filter(author=user)
-        purchased_courses = Course.objects.filter(payments__user=user)
+        created_courses = Course.objects.filter(author=user).select_related("author","category")
+        purchased_courses = Course.objects.filter(payments__user=user).select_related("author","category")
         return Response({
             "username":user.username,
             "email":user.email,
