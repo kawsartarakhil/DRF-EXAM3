@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'core',
+    'corsheaders.middleware.CorsMiddleware',
     'admin_panel',
     'django_filters',
     'rest_framework_simplejwt.token_blacklist',
@@ -172,4 +173,8 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
 }
 
+
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:5173',
+]
 AUTH_USER_MODEL = "accounts.CustomUser"
