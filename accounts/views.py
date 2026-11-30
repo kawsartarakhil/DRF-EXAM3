@@ -71,7 +71,9 @@ class Login_view(APIView):
             return Response({
                 "refresh":str(refresh),
                 "access":str(refresh.access_token),
-                "user_balance":user.balance
+                "user_balance":user.balance,
+                "role":user.role,
+                "username":user.username
             })
     
         return Response("invalid crediantials")
