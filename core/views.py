@@ -99,7 +99,7 @@ class LessonList(ListAPIView):
     pagination_class = CustomPagination
 
 
-@extend_schema(request=LessonSerailizer)
+@extend_schema(request={"multipart/form-data": LessonSerailizer})
 class LessonCreate(CreateAPIView):
     queryset= Lesson.objects.all()
     serializer_class = LessonSerailizer
@@ -113,7 +113,7 @@ class LessonCreate(CreateAPIView):
         serializer.save(author=self.request.user,course=course)
 
 
-@extend_schema(request=LessonSerailizer)
+@extend_schema(request={"multipart/form-data": LessonSerailizer})
 class LessonUpdate(UpdateAPIView):
     permission_classes = [IslessonOwner]
     queryset = Lesson.objects.all()
