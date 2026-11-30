@@ -12,6 +12,7 @@ class CustomUser(AbstractUser):
     role = models.CharField(max_length=20,choices=ROLE_CHOICES,default="student")
     email = models.EmailField(unique=True)
     balance = models.IntegerField(default=100)
+    profile_picture = models.ImageField(upload_to="profile_pictures/", blank=True, null=True)
     
     USERNAME_FIELD="email"
     REQUIRED_FIELDS = ["username"]
