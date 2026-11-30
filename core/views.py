@@ -12,6 +12,7 @@ from .filters import CategoryFilter,CourseFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter,OrderingFilter
 from rest_framework.views import APIView
+from rest_framework.parsers import MultiPartParser, FormParser
 
 @extend_schema(request=CatergorySerailizer)
 class CategoryList(ListAPIView):
@@ -212,17 +213,34 @@ class RejectCourse(APIView):
         return Response("Course rejected")
 
 
-@extend_schema(request=None)
+@extend_schema(request={"multipart/form-data": ProfileSerializer})
 class ProfileView(APIView):
+    parser_classes = [MultiPartParser, FormParser]
 
     def get(self,request):
         user = request.user
         created_courses = Course.objects.filter(author=user).select_related("author","category")
         purchased_courses = Course.objects.filter(payments__user=user).select_related("author","category")
+
+        profile_picture = None
+        if user.profile_picture:
+            profile_picture = request.build_absolute_uri(user.profile_picture.url)
+
         return Response({
             "username":user.username,
             "email":user.email,
             "balance":user.balance,
+            "profile_picture":profile_picture,
             "created_courses":CourseSerailizer(created_courses,many=True).data,
             "purchased_courses":CourseSerailizer(purchased_courses,many=True).data
         })
+
+    def patch(self,request):
+        serializer = ProfileSerializer(request.user,data=request.data,partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({
+                "message":"Profile picture updated",
+                "profile_picture":request.build_absolute_uri(request.user.profile_picture.url)
+            })
+        return Response(serializer.errors,status=400)
