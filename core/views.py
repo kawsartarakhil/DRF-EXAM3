@@ -244,3 +244,25 @@ class ProfileView(APIView):
                 "profile_picture":request.build_absolute_uri(request.user.profile_picture.url)
             })
         return Response(serializer.errors,status=400)
+
+
+class MyPurchasedCourses(ListAPIView):
+    queryset = Course.objects.all()
+    serializer_class = CourseSerailizer
+    pagination_class = CustomPagination
+
+    def get_queryset(self):
+        return Course.objects.filter(
+            payments__user=self.request.user
+        ).select_related("author", "category").order_by("id").distinct()
+
+
+class MyCreatedCourses(ListAPIView):
+    queryset = Course.objects.all()
+    serializer_class = CourseSerailizer
+    pagination_class = CustomPagination
+
+    def get_queryset(self):
+        return Course.objects.filter(
+            author=self.request.user
+        ).select_related("author", "category").order_by("id")

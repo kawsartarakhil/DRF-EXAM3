@@ -202,3 +202,6 @@ class InstructorRequestUpdateView(APIView):
             return Response("Instructor request rejected")
 
         return Response("Invalid action. Use approve or reject",status=400)
+
+
+

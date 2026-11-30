@@ -30,4 +30,7 @@ urlpatterns = [
     path("course/<int:pk>/reject/",RejectCourse.as_view()),
 
     path("profile/",ProfileView.as_view()),
+
+    path("my-courses/", MyPurchasedCourses.as_view()),
+path("my-created-courses/", MyCreatedCourses.as_view()),
 ]
