@@ -53,4 +53,4 @@ class PaymentsSerailizer(serializers.ModelSerializer):
 class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
-        fields = ["profile_picture"]
+        fields = ["username", "profile_picture"]
