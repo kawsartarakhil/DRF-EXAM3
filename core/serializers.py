@@ -22,13 +22,15 @@ class CourseSerailizer(serializers.ModelSerializer):
 
 
 class LessonSerailizer(serializers.ModelSerializer):
+    video = serializers.FileField()
+
     class Meta:
         model = Lesson
         fields = "__all__"
-        read_only_fields = ["author"] 
+        read_only_fields = ["author"]
 
     def to_representation(self, instance):
-        lesson= super().to_representation(instance)
+        lesson = super().to_representation(instance)
         lesson["author"] = instance.author.username
         lesson["course"] = instance.course.name
         return lesson
