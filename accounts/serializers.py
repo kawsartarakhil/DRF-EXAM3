@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import CustomUser
+from .models import *
 from django.contrib.auth.password_validation import validate_password
 
 
@@ -68,4 +68,20 @@ class ChangePasswordSerializer(serializers.Serializer):
         validate_password(data["new_password"])
         return data
 
-    
+
+class InstructorRequestSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InstructorRequest
+        fields = ["id", "message", "status", "created_at"]
+        read_only_fields = ["id", "status", "created_at"]
+
+    def validate(self, attrs):
+        user = self.context["request"].user
+
+        if user.role != "student":
+            raise serializers.ValidationError("Only students can request instructor access")
+
+        if InstructorRequest.objects.filter(user=user, status="pending").exists():
+            raise serializers.ValidationError("You already have a pending request")
+
+        return attrs

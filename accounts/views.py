@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from .serializers import RegisterSerailizer,LoginSerailizer,LogoutSerializer,EmailVerificationSerializer,PasswordResetSerializer,ChangePasswordSerializer,PasswordResetConfirmSerializer
+from .serializers import RegisterSerailizer,LoginSerailizer,LogoutSerializer,EmailVerificationSerializer,PasswordResetSerializer,ChangePasswordSerializer,PasswordResetConfirmSerializer,InstructorRequestSerializer
 from rest_framework.views import APIView
 from drf_spectacular.utils import extend_schema
 from rest_framework.response import  Response
@@ -150,3 +150,55 @@ class PasswordResetConfirm_view(APIView):
         user.save()
         reset.delete()
         return Response("Password reset successfully")
+
+class InstructorRequestView(APIView):
+
+    def post(self,request):
+        serializer = InstructorRequestSerializer(data=request.data,context={"request":request})
+        if serializer.is_valid():
+            serializer.save(user=request.user)
+            return Response(serializer.data,status=201)
+        return Response(serializer.errors,status=400)
+
+    def get(self,request):
+        instructor_request = InstructorRequest.objects.filter(user=request.user).order_by("-created_at")
+        serializer = InstructorRequestSerializer(instructor_request,many=True)
+        return Response(serializer.data)
+
+
+class InstructorRequestListView(APIView):
+
+    def get(self,request):
+        if request.user.role != "admin":
+            return Response("Only admins can view requests",status=403)
+
+        requests = InstructorRequest.objects.filter(status="pending").select_related("user").order_by("-created_at")
+        serializer = InstructorRequestSerializer(requests,many=True)
+        return Response(serializer.data)
+
+
+class InstructorRequestUpdateView(APIView):
+
+    def post(self,request,pk):
+        if request.user.role != "admin":
+            return Response("Only admins can approve or reject requests",status=403)
+
+        instructor_request = InstructorRequest.objects.filter(id=pk,status="pending").first()
+        if instructor_request is None:
+            return Response("Pending request not found",status=404)
+
+        action = request.data.get("action")
+
+        if action == "approve":
+            instructor_request.status = "approved"
+            instructor_request.user.role = "instructor"
+            instructor_request.user.save()
+            instructor_request.save()
+            return Response("Instructor request approved")
+
+        elif action == "reject":
+            instructor_request.status = "rejected"
+            instructor_request.save()
+            return Response("Instructor request rejected")
+
+        return Response("Invalid action. Use approve or reject",status=400)
